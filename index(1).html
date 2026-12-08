@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FR Revise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf9;--tx:#1f2421;--mu:#7b7f78;--ac:#1f6f5c;--ac2:#e6f2ee;--ln:#e7e2d6;--wa:#b45309;--sh:0 1px 2px rgba(30,40,30,.05),0 6px 18px rgba(30,40,30,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#121513;--card:#1b1f1c;--tx:#ecefe9;--mu:#8f958c;--ac:#52bfa2;--ac2:#1f2d28;--ln:#2a302c;--wa:#e0a24a;--sh:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 70px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}
+h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);margin:32px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:baseline}.mu{color:var(--mu);font-size:14px}
+.hero{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:16px;box-shadow:var(--sh)}
+.bar{height:8px;background:var(--ln);border-radius:4px;margin:0 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.card b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button,a.b{font:inherit;font-size:14px;font-weight:500;padding:9px 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer;text-decoration:none}
+button:hover,a.b:hover{background:var(--ac2)}.p{background:var(--ac);border-color:var(--ac);color:#fff}.p:hover{background:var(--ac);opacity:.9}
+details{border-bottom:1px solid var(--ln)}summary{padding:12px 0;cursor:pointer;font-weight:600;font-size:15px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0 7px 12px;font-size:14px}
+.it small{color:var(--mu);white-space:nowrap}.it button{padding:4px 10px;font-size:12px}
+.w{color:var(--wa)}footer{margin-top:34px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:inherit;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+#bar2{position:fixed;left:0;right:0;bottom:16px;text-align:center}#bar2 button{padding:12px 22px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.it input{width:20px;height:20px;accent-color:var(--ac)}label.it{cursor:pointer}
+</style></head><body><main>
+<div class="top"><h1>FR Revise</h1><span class="mu" id="date"></span></div>
+<div class="hero"><div class="bar"><i id="pb"></i></div><div class="mu" id="stat"></div></div>
+<h2>Revise today</h2><div id="due"></div>
+<h2>Mark units you've finished studying</h2><p class="mu" style="margin-top:-4px">Any order. Tick the finished ones, then add them. Their first revisions are spread over the coming days, never all at once.</p><div id="all"></div>
+<div id="bar2" hidden><button class="p" data-a="bulk" id="bulk"></button></div>
+<footer><span class="mu">Max reviews/day</span>
+<select id="cap"><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<button id="exp">Backup</button><button id="imp">Restore</button></footer>
+</main>
+<script>
+// Source: ICAI CA Final Paper 1 FR study material index (May 2027 onwards)
+const IV=[1,3,7,14,30,60,120]; // review gaps in days; after the last one a unit is "mastered"
+const CH={1:"Intro to Ind AS",2:"Conceptual Framework",3:"Presentation of FS",4:"Measurement & policies",5:"Assets",6:"Liabilities",7:"Items impacting FS",8:"Disclosures",9:"Ind AS 115 Revenue",10:"Other Ind AS",11:"Financial Instruments",12:"Ind AS 103 Business Combinations",13:"Consolidation & Group",14:"Ind AS 101 First-time Adoption",15:"Analysis of FS",16:"Professional & Ethical Duty",17:"Accounting & Technology"};
+const U=[
+[1,"Introduction to Indian Accounting Standards","94768bos-aps6581-ch1"],
+[2,"Conceptual Framework for Financial Reporting","94833bos-aps6581-ch2"],
+[3,"Ind AS 1 Presentation of Financial Statements","94778bos-aps6581-ch3u1"],
+[3,"Ind AS 34 Interim Financial Reporting","94779bos-aps6581-ch3u2"],
+[3,"Ind AS 7 Statement of Cash Flows","94780bos-aps6581-ch3u3"],
+[4,"Ind AS 8 Policies, Estimates and Errors","94781bos-aps6581-ch4u1"],
+[4,"Ind AS 10 Events after the Reporting Period","94782bos-aps6581-ch4u2"],
+[4,"Ind AS 113 Fair Value Measurement","94783bos-aps6581-ch4u3"],
+[5,"Ind AS 2 Inventories","94786bos-aps6581-ch5u1"],
+[5,"Ind AS 16 Property, Plant and Equipment","94787bos-aps6581-ch5u2"],
+[5,"Ind AS 23 Borrowing Costs","94788bos-aps6581-ch5u3"],
+[5,"Ind AS 36 Impairment of Assets","94789bos-aps6581-ch5u4"],
+[5,"Ind AS 38 Intangible Assets","94790bos-aps6581-ch5u5"],
+[5,"Ind AS 40 Investment Property","94791bos-aps6581-ch5u6"],
+[5,"Ind AS 105 Held for Sale and Discontinued Ops","94792bos-aps6581-ch5u7"],
+[5,"Ind AS 116 Leases","94793bos-aps6581-ch5u8"],
+[6,"Ind AS 19 Employee Benefits","94796bos-aps6581-ch6u1"],
+[6,"Ind AS 37 Provisions and Contingencies","94797bos-aps6581-ch6u2"],
+[7,"Ind AS 12 Income Taxes","94798bos-aps6581-ch7u1"],
+[7,"Ind AS 21 Foreign Exchange Rates","94799bos-aps6581-ch7u2"],
+[8,"Ind AS 24 Related Party Disclosures","94800bos-aps6581-ch8u1"],
+[8,"Ind AS 33 Earnings per Share","94801bos-aps6581-ch8u2"],
+[8,"Ind AS 108 Operating Segments","94802bos-aps6581-ch8u3"],
+[9,"Ind AS 115 Revenue from Contracts with Customers","94807bos-aps6581-ch9"],
+[10,"Ind AS 41 Agriculture","94808bos-aps6581-ch10u1"],
+[10,"Ind AS 20 Government Grants","94809bos-aps6581-ch10u2"],
+[10,"Ind AS 102 Share Based Payment","94810bos-aps6581-ch10u3"],
+[11,"FI: Scope and Definitions","94811bos-aps6581-ch11u1"],
+[11,"FI: Classification and Measurement","94812bos-aps6581-ch11u2"],
+[11,"FI: Equity and Financial Liabilities","94813bos-aps6581-ch11u3"],
+[11,"FI: Derivatives and Embedded Derivatives","94814bos-aps6581-ch11u4"],
+[11,"FI: Recognition and Derecognition","94815bos-aps6581-ch11u5"],
+[11,"FI: Hedge Accounting","94816bos-aps6581-ch11u6"],
+[11,"FI: Disclosures","94817bos-aps6581-ch11u7"],
+[12,"Ind AS 103 Business Combinations","94820bos-aps6581-ch12"],
+[13,"Intro to Consolidated and Separate FS","94821bos-aps6581-ch13u1"],
+[13,"Important Definitions","94822bos-aps6581-ch13u2"],
+[13,"Consolidated Financial Statements","94823bos-aps6581-ch13u3"],
+[13,"Ind AS 110 Consolidation Procedure","94824bos-aps6581-ch13u4"],
+[13,"Ind AS 111 Joint Arrangements","94825bos-aps6581-ch13u5"],
+[13,"Ind AS 28 Associates and Joint Ventures","94826bos-aps6581-ch13u6"],
+[13,"Ind AS 27 Separate Financial Statements","94827bos-aps6581-ch13u7"],
+[13,"Consolidation Disclosures","94828bos-aps6581-ch13u8"],
+[14,"Ind AS 101 First-time Adoption","94829bos-aps6581-ch14"],
+[15,"Analysis of Financial Statements","94830bos-aps6581-ch15"],
+[16,"Professional and Ethical Duty of a CA","94831bos-aps6581-ch16"],
+[17,"Accounting and Technology","94832bos-aps6581-ch17"]];
+const K="fr-revise-v1";
+let S={d:{},cap:3};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const ymd=d=>d.toLocaleDateString("en-CA");
+const T=ymd(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const $=id=>document.getElementById(id);
+const nice=s=>new Date(s+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const cnt=d=>Object.values(S.d).filter(x=>x.s<IV.length&&x.due==d).length;
+const slot=n=>{let k=n;while(cnt(plus(k))>=S.cap)k++;return plus(k)};
+const live=i=>S.d[i]&&S.d[i].s<IV.length;
+const pdf=i=>"https://resource.cdn.icai.org/"+U[i][2]+".pdf";
+function card(i,mode){
+ const t=`<b>${U[i][1]}</b><span class="mu">Ch ${U[i][0]} · ${CH[U[i][0]]}</span>`;
+ const w=`<a class="b" href="${pdf(i)}" target="_blank" rel="noopener">Open ICAI PDF ↗</a>`;
+ return `<div class="card">${t}<div class="row">${w}<button class="p" data-a="done" data-i="${i}">✓ Revised</button><button data-a="shaky" data-i="${i}">Shaky</button></div></div>`}
+function render(){
+ $("bar2").hidden=true;
+ $("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+ $("cap").value=S.cap;
+ const ids=U.map((_,i)=>i),learned=ids.filter(i=>S.d[i]),master=ids.filter(i=>S.d[i]&&S.d[i].s>=IV.length);
+ $("pb").style.width=100*learned.length/U.length+"%";
+ $("stat").textContent=`${learned.length} of ${U.length} units studied · ${master.length} mastered`;
+ const due=ids.filter(i=>live(i)&&S.d[i].due<=T).sort((a,b)=>S.d[a].due.localeCompare(S.d[b].due));
+ const show=due.slice(0,S.cap),rest=due.length-show.length;
+ $("due").innerHTML=show.length?show.map(i=>card(i,"due")).join("")+(rest>0?`<p class="mu">${rest} more waiting. They carry over, so don't stress.</p>`:""):`<p class="mu">Nothing due. You're clear.</p>`;
+ let h="";
+ for(const c in CH){const g=ids.filter(i=>U[i][0]==c);if(!g.length)continue;
+  const n=g.filter(i=>S.d[i]).length;
+  h+=`<details><summary>${c}. ${CH[c]} <span class="mu">${n}/${g.length}</span></summary>`+g.map(i=>{const d=S.d[i];
+   const st=!d?``:d.s>=IV.length?`<small>✓ mastered</small>`:`<small>next ${nice(d.due)}</small>`;
+   return d?`<div class="it"><span>${U[i][1]}</span><span>${st} <button data-a="undo" data-i="${i}">undo</button></span></div>`:`<label class="it"><span>${U[i][1]}</span><input type="checkbox" class="pick" data-i="${i}"></label>`}).join("")+`</details>`}
+ $("all").innerHTML=h}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-a]");if(!b)return;
+ const i=+b.dataset.i,a=b.dataset.a,d=S.d[i];if(a=="undo"&&!confirm("Remove this unit from revision?"))return;
+ if(a=="done"){d.s++;if(d.s<IV.length)d.due=slot(IV[d.s])}
+ else if(a=="shaky"){d.s=0;d.due=slot(1)}
+ else if(a=="undo")delete S.d[i];
+ else if(a=="bulk")document.querySelectorAll(".pick:checked").forEach(c=>{S.d[+c.dataset.i]={s:0,due:slot(1)}});
+ save();render()});
+document.addEventListener("change",e=>{if(!e.target.classList.contains("pick"))return;const n=document.querySelectorAll(".pick:checked").length;$("bar2").hidden=!n;$("bulk").textContent=`Add ${n} to revision`});
+$("cap").onchange=e=>{S.cap=+e.target.value;save();render()};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="fr-revise-backup.json";a.click()};
+$("imp").onclick=()=>{const f=document.createElement("input");f.type="file";f.onchange=()=>f.files[0].text().then(t=>{try{S=JSON.parse(t);save();render()}catch(e){alert("Bad file")}});f.click()};
+render();
+</script></body></html>
